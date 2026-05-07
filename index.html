@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A sleek, modern calculator web application with standard and scientific modes, calculation history, and keyboard support." />
+  <title>CalcX — Modern Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient background blobs -->
+  <div class="ambient">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <main class="app" id="app">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="logo">Calc<span>X</span></h1>
+      <div class="header-actions">
+        <button id="btn-history" class="icon-btn" aria-label="Toggle history" title="History">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" aria-label="Toggle theme" title="Toggle theme">
+          <svg id="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mode tabs -->
+    <nav class="mode-tabs" id="mode-tabs">
+      <button class="mode-tab active" data-mode="standard" id="tab-standard">Standard</button>
+      <button class="mode-tab" data-mode="scientific" id="tab-scientific">Scientific</button>
+      <button class="mode-tab" data-mode="converter" id="tab-converter">Converter</button>
+    </nav>
+
+    <!-- Display -->
+    <section class="display" id="display-section">
+      <div class="display-expression" id="display-expression"></div>
+      <div class="display-result" id="display-result">0</div>
+    </section>
+
+    <!-- Scientific row (hidden by default) -->
+    <section class="sci-panel" id="sci-panel">
+      <button class="btn sci" data-action="sin" id="btn-sin">sin</button>
+      <button class="btn sci" data-action="cos" id="btn-cos">cos</button>
+      <button class="btn sci" data-action="tan" id="btn-tan">tan</button>
+      <button class="btn sci" data-action="log" id="btn-log">log</button>
+      <button class="btn sci" data-action="ln" id="btn-ln">ln</button>
+      <button class="btn sci" data-action="sqrt" id="btn-sqrt">√</button>
+      <button class="btn sci" data-action="pow" id="btn-pow">x<sup>y</sup></button>
+      <button class="btn sci" data-action="pi" id="btn-pi">π</button>
+      <button class="btn sci" data-action="e" id="btn-e">e</button>
+      <button class="btn sci" data-action="fact" id="btn-fact">x!</button>
+    </section>
+
+    <!-- Converter Panel -->
+    <section class="conv-panel" id="conv-panel">
+      <div class="conv-category-wrap">
+        <select id="conv-category" class="conv-select category-select">
+          <option value="length">Length</option>
+          <option value="weight">Weight & Mass</option>
+          <option value="temperature">Temperature</option>
+          <option value="volume">Volume</option>
+          <option value="area">Area</option>
+          <option value="speed">Speed</option>
+          <option value="time">Time</option>
+          <option value="data">Data</option>
+        </select>
+      </div>
+      <div class="conv-io">
+        <div class="conv-row active" id="conv-from-row">
+          <div class="conv-val" id="conv-val-from">0</div>
+          <select id="conv-unit-from" class="conv-select unit-select"></select>
+        </div>
+        <button id="conv-swap-btn" class="icon-btn conv-swap" aria-label="Swap units">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4M7 4L3 8M7 4L11 8M17 8V20M17 20L21 16M17 20L13 16"/></svg>
+        </button>
+        <div class="conv-row" id="conv-to-row">
+          <div class="conv-val" id="conv-val-to">0</div>
+          <select id="conv-unit-to" class="conv-select unit-select"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Keypad -->
+    <section class="keypad" id="keypad">
+      <!-- Row 1 -->
+      <button class="btn fn" data-action="clear" id="btn-clear">AC</button>
+      <button class="btn fn" data-action="backspace" id="btn-backspace">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+      </button>
+      <button class="btn fn" data-action="percent" id="btn-percent">%</button>
+      <button class="btn op" data-action="divide" id="btn-divide">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn num" data-action="7" id="btn-7">7</button>
+      <button class="btn num" data-action="8" id="btn-8">8</button>
+      <button class="btn num" data-action="9" id="btn-9">9</button>
+      <button class="btn op" data-action="multiply" id="btn-multiply">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn num" data-action="4" id="btn-4">4</button>
+      <button class="btn num" data-action="5" id="btn-5">5</button>
+      <button class="btn num" data-action="6" id="btn-6">6</button>
+      <button class="btn op" data-action="subtract" id="btn-subtract">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn num" data-action="1" id="btn-1">1</button>
+      <button class="btn num" data-action="2" id="btn-2">2</button>
+      <button class="btn num" data-action="3" id="btn-3">3</button>
+      <button class="btn op" data-action="add" id="btn-add">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn fn" data-action="negate" id="btn-negate">+/−</button>
+      <button class="btn num" data-action="0" id="btn-0">0</button>
+      <button class="btn num" data-action="decimal" id="btn-decimal">.</button>
+      <button class="btn eq" data-action="equals" id="btn-equals">=</button>
+    </section>
+
+    <!-- History drawer -->
+    <aside class="history-drawer" id="history-drawer">
+      <div class="history-header">
+        <h2>History</h2>
+        <button id="btn-clear-history" class="icon-btn" aria-label="Clear history" title="Clear history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+      <p class="history-empty" id="history-empty">No calculations yet.</p>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
