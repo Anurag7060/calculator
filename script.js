@@ -193,22 +193,27 @@
     const action = btn.dataset.action;
     if (!action) return;
     handleAction(action);
+    updateDisplay();
   });
 
   // ─── Converter Logic ───
+  let converterListenersAttached = false;
   function initConverter() {
     populateUnits();
-    convRowFrom.addEventListener("click", () => setActiveConvRow("from"));
-    convRowTo.addEventListener("click", () => setActiveConvRow("to"));
-    convCategory.addEventListener("change", populateUnits);
-    convUnitFrom.addEventListener("change", computeConversion);
-    convUnitTo.addEventListener("change", computeConversion);
-    convSwapBtn.addEventListener("click", () => {
-      const tempU = convUnitFrom.value;
-      convUnitFrom.value = convUnitTo.value;
-      convUnitTo.value = tempU;
-      computeConversion();
-    });
+    if (!converterListenersAttached) {
+      converterListenersAttached = true;
+      convRowFrom.addEventListener("click", () => setActiveConvRow("from"));
+      convRowTo.addEventListener("click", () => setActiveConvRow("to"));
+      convCategory.addEventListener("change", populateUnits);
+      convUnitFrom.addEventListener("change", computeConversion);
+      convUnitTo.addEventListener("change", computeConversion);
+      convSwapBtn.addEventListener("click", () => {
+        const tempU = convUnitFrom.value;
+        convUnitFrom.value = convUnitTo.value;
+        convUnitTo.value = tempU;
+        computeConversion();
+      });
+    }
     updateDisplay();
   }
 
@@ -285,9 +290,9 @@
     }
 
     // Standard / Scientific
-    if (/^[0-9]$/.test(action)) { appendDigit(action); return; }
+    if (/^[0-9]$/.test(action)) { appendDigit(action); }
 
-    switch (action) {
+    else switch (action) {
       case "decimal":   appendDecimal(); break;
       case "clear":     clearAll(); break;
       case "backspace": backspace(); break;
